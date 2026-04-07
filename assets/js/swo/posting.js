@@ -1,0 +1,304 @@
+const uploadButton = document.getElementById('upload-delivery-barcode');
+const viewButton = document.getElementById('view-delivery-barcode');
+const tbody = document.querySelector("#list-of-items tbody");
+const categoryInput = get('#category');
+document.getElementById('barcode').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+        event.preventDefault(); // Prevent form submission if inside a form
+        const barcode = this.value.trim();
+        if (barcode) {
+            fetchBarcodeItem(barcode);
+        }
+    }
+});
+
+//fetchBarcodeItem(25000022);
+async function fetchBarcodeItem(barcode) {
+    const url = `../modules/swo/getSwoDetails.php?barcode=${encodeURIComponent(barcode)}`;
+
+    try {
+        const response = await fetch(url);
+
+        // ✅ Clone the response to read the raw text without breaking json()
+        const rawText = await response.clone().text();
+
+        const data = await response.json();
+
+        // ✅ Log passed parameters for debugging
+
+        console.log(data);
+        if (data.success && data.data.patient) {
+            displayItem(barcode, data.data.swo, data.data.items, data.data.patient);
+            document.getElementById('new-delivery-barcode').style.display = 'block';
+            uploadButton.onclick = function () {
+                uploadSwoBarcodeFile(barcode);
+            }
+        } else {
+            barcodeInput.value = barcode;
+            tbody.innerHTML = '';
+            tbody.innerHTML = '<td style="border:1px solid #ccc; padding:10px 8px; color: darkred; text-align: center; font-size: 1.25rem;" colspan="12">Barcode not found. Please check and try again.</div>';
+
+        }
+    } catch (error) {
+        console.error("Error fetching patient data:", error);
+    }
+
+}
+function displayDeliveryData(delivery, elements) {
+    if (!delivery) {
+        console.error('Delivery object is missing');
+        return;
+    }
+
+    // Generic function to handle select dropdown updates
+    function updateSelect(selectElement, value) {
+        if (!selectElement || !value) return;
+
+        const normalizedValue = value.toUpperCase();
+        const optionExists = [...selectElement.options].some(opt => opt.value === normalizedValue);
+
+        if (optionExists) {
+            selectElement.value = normalizedValue;
+        } else {
+            const newOption = new Option(normalizedValue, normalizedValue);
+            selectElement.add(newOption);
+            selectElement.value = normalizedValue;
+        }
+    }
+
+    // ✅ Update Status
+    updateSelect(elements.status, delivery.status);
+}
+function displayItem(barcode, delivery, items, patient) {
+    deliveryDateInput.value = delivery.deliver_date;
+
+    displayDeliveryData(delivery, {
+        status: statusInput,
+    });
+    tbody.innerHTML = '';
+
+
+    if (delivery.file && delivery.file.trim() !== '') {
+        // ✅ File exists → show View button
+        viewButton.style.display = 'block';
+        uploadButton.style.display = 'none';
+
+        viewButton.onclick = function () {
+            viewSwoPdf(delivery.file);
+        };
+    } else {
+        // ✅ No file → show Upload button
+        uploadButton.style.display = 'block';
+        viewButton.style.display = 'none';
+    }
+    items.forEach(item => {
+        const qty = parseFloat(item.qty) || 0;
+        const billed = parseFloat(item.billed) || 0;
+        const billAmount = qty * billed;
+
+        const row = document.createElement("tr");
+        row.onclick = function () {
+            // Reset all rows' background to white
+            document.querySelectorAll("#list-of-items tbody tr").forEach(tr => {
+                tr.style.background = "#fff";
+            });
+            row.style.background = '#ccc';
+        };
+        row.innerHTML = `
+                <td style="border:1px solid #ccc; padding:2px 8px;">${patient.last_name}</td>
+                <td style="border:1px solid #ccc; padding:2px 8px;">${patient.first_name}</td>
+                <td style="border:1px solid #ccc; padding:2px 8px;">${item.code}</td>
+                <td style="border:1px solid #ccc; padding:2px 8px;">${item.desc}</td>
+                <td style="border:1px solid #ccc; padding:2px 8px;">${item.criteria_1}</td>
+                <td style="border:1px solid #ccc; padding:2px 8px;">${item.criteria_2}</td>
+            `;
+        tbody.appendChild(row);
+        get('#patient_name_notes').textContent = `${patient.last_name}, ${patient.first_name} ${patient.middle_name}`;
+    });
+}
+function updateItemInfo(id) {
+    document.getElementById('item-id').value = id;
+}
+function loadCategoryValues() {
+    fetch('../modules/swo/getCategoryValue.php')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const categories = data.data;
+
+                // Populate Status select
+                populateSelect('status', categories.status);
+
+                // Populate Delivered By select
+                populateSelect('delivered_by', categories.delivered_by);
+
+                // Populate Delivery Truck select
+                populateSelect('delivery_truck', categories.delivery_truck);
+            } else {
+                console.error('Error:', data.message);
+            }
+        })
+        .catch(error => console.error('Fetch error:', error));
+}
+// Helper function to populate select with blank first option
+function populateSelect(selectId, optionsArray) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    // Clear existing options
+    //select.innerHTML = '';
+
+
+    // Add dynamic options
+    optionsArray.forEach(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+    });
+}
+
+function appendOption(selectId, value) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    // Create and append new option
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+}
+function appendAndSelectOption(selectId, value) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    // Create and append new option
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+
+    // Set the new option as selected
+    select.value = value;
+}
+function addCategory(category) {
+    get('#option').value = '';
+    categoryInput.value = '';
+
+    categoryInput.textContent = category.toUpperCase();
+    get('#input-category').value = category;
+
+    openModal('add-category');
+}
+document.getElementById('add-category-button').addEventListener('click', function () {
+    const category = document.getElementById('input-category').value.trim();
+    const option = document.getElementById('option').value.trim();
+
+    if (!category || !option) {
+        alert('Both fields are required.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('category', category);
+    formData.append('option', option);
+
+    fetch('../modules/swo/addCategoryValue.php', {
+        method: 'POST',
+        body: formData
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                document.getElementById('option').value = ''; // Clear input
+                closeModal('add-category'); // Close modal
+                appendAndSelectOption(category, option);
+                // Optionally refresh dropdown here
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+});
+
+function uploadSwoBarcodeFile(barcode, viewPdf = 0) {
+    openModal('upload-swo-file-modal');
+    document.getElementById('upload-swo-file-header').textContent = barcode;
+    document.getElementById('swoBarcode-upload').value = barcode;
+
+    if (viewPdf === 1) {
+        document.getElementById("swo-upload-btn").setAttribute("onclick", "submitUploadSwoForm(1)");
+    } else {
+        document.getElementById("swo-upload-btn").setAttribute("onclick", "submitUploadSwoForm()");
+    }
+}
+
+
+
+
+// Initialize the plugin when the modal opens
+$(document).ready(function () {
+    $('#swoFile').customFile();
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    loadCategoryValues();
+});
+
+const barcodeInput = get('#barcode');
+const deliveryDateInput = get('#delivery_date');
+const statusInput = get('#status');
+const addDeliveryBarcode = get('#add-delivery-barcode');
+addDeliveryBarcode.addEventListener('click', function () {
+    const formData = new FormData();
+    formData.append('barcode', barcodeInput.value.trim());
+    formData.append('deliver_date', deliveryDateInput.value.trim());
+    formData.append('status', statusInput.value.trim());
+
+    fetch('../modules/swo/updateSwoDeliveryInfo.php', {
+        method: 'POST',
+        body: formData
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const barcode = document.getElementById('barcode').value;
+                addDeliveryBarcode.style.display = 'none';
+                fetchBarcodeItem(barcode);
+                setReadOnlyFields(['barcode', 'delivery_date', 'status']);
+            } else {
+                alert('❌ Update failed: ' + data.error);
+            }
+        })
+        .catch(error => console.error('Fetch error:', error));
+});
+
+
+
+// Attach form submit listener ONCE
+document.getElementById('update-item-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const formData = new FormData(form);
+
+    fetch('../modules/swo/updateItemInfo.php', {
+        method: 'POST',
+        body: formData
+    })
+        .then(response => {
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                const barcode = document.getElementById('barcode').value;
+                fetchBarcodeItem(barcode);
+                alert('Updated successfully!');
+            } else {
+                alert('❌ Error: ' + data.message);
+            }
+        })
+        .catch(error => { });
+});

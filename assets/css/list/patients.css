@@ -1,0 +1,44 @@
+        .line-1 {
+            display: grid;
+            grid-template-columns: 35% 30% 10% 19%;
+        }
+
+        .line-2 {
+            display: grid;
+            grid-template-columns: 65% 29%;
+        }
+
+        .line-3 {
+            display: grid;
+            grid-template-columns: 50% 10% 25%;
+        }
+
+        .line-4 {
+            display: grid;
+            grid-template-columns: 30% 30% 30%;
+        }
+
+        .line-5 {
+            display: grid;
+            grid-template-columns: 30% 15% 15% 35%;
+        }
+
+        .line-6 {
+            display: grid;
+            grid-template-columns: 49% 49%;
+        }
+
+        .line-7 {
+            display: grid;
+            grid-template-columns: 49% 49%;
+        }
+
+        .modal-content {
+            overflow: visible !important;
+            position: relative !important;
+        }
+
+                                .patient-info-footer {
+                            display: flex;
+                            padding: 0.5rem 1rem;
+                        }

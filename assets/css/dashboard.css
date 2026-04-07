@@ -1,0 +1,223 @@
+.announcement-item {
+    position: relative;
+    /* for positioning close button */
+    padding: 0.5rem 1.5rem;
+    margin-bottom: 1rem;
+    color: #333;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    font-family: Arial, sans-serif;
+}
+
+.announcement-type-success {
+    background-color: #d4edda;
+    /* light green */
+    border: 1px solid #28a745;
+    /* green */
+    color: #155724;
+    /* dark green text */
+}
+
+.announcement-type-warning {
+    background-color: #fff3cd;
+    /* light yellow */
+    border: 1px solid #ffc107;
+    /* yellow */
+    color: #856404;
+    /* dark yellow/brown text */
+}
+
+.announcement-type-failed {
+    background-color: #f8d7da;
+    /* light red/pink */
+    border: 1px solid #dc3545;
+    /* red */
+    color: #721c24;
+    /* dark red text */
+}
+
+.announcement-item h4 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+.announcement-item p {
+    margin: 0.5rem 0;
+    line-height: 1.4;
+}
+
+.announcement-item small {
+    display: block;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* Close button */
+.announcement-close-btn {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    color: inherit;
+    cursor: pointer;
+    user-select: none;
+    line-height: 1;
+}
+
+.announcement-close-btn:hover {
+    color: #000;
+}
+
+.main-dashboard .row-1 {
+    display: grid;
+    grid-template-columns: 60% 38%;
+    gap: 2%;
+}
+
+.dashboard-card {
+    border: 1px solid lightgrey;
+    box-shadow: var(--box-shadow);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: white;
+}
+
+.dashboard-card .title {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.main-content {
+    max-height: calc(100vh - 70px);
+}
+
+
+
+.announcement-card {
+    min-height: 350px;
+}
+
+.stats-1 {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.child {
+    flex: 1;
+}
+
+.announcement {
+    height: 100%;
+}
+
+.no-announcement {
+    height: 100%;
+}
+
+.no-announcement p {
+    display: flex;
+    justify-content: center;
+    align-content: center;
+}
+
+.child {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.stats-content .number {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 600;
+    border-bottom: 3px solid var(--dark-color);
+}
+
+.stats-content .title {
+    font-weight: 600;
+    font-size: 1rem;
+}
+.pending{
+    border: 2px solid var(--dark-orange);
+    background: var(--light-orange);
+    box-shadow: var(--box-shadow);
+    color: var(--dark-orange);
+}
+.pending .number{
+    border-bottom: 3px solid var(--dark-orange);
+    font-size: 2rem;
+}
+.success{
+    border: 2px solid var(--dark-green);
+    background: var(--light-green);
+    box-shadow: var(--box-shadow);
+    color: var(--dark-green);
+}
+.success .number{
+    border-bottom: 3px solid var(--dark-green);
+    font-size: 2rem;
+}
+.failed{
+    border: 2px solid var(--dark-red);
+    background: var(--light-red);
+    box-shadow: var(--box-shadow);
+    color: var(--dark-red);
+}
+.failed .number{
+    border-bottom: 3px solid var(--dark-red);
+    font-size: 2rem;
+}
+.default{
+    border: 2px solid var(--dark-blue);
+    background: white;
+    box-shadow: var(--box-shadow);
+    color: var(--dark-blue);
+}
+.default .number{
+    border-bottom: 3px solid var(--dark-blue);
+    font-size: 2rem;
+}
+.dash-row-1 {
+    display: grid;
+    grid-template-columns: 84% 14%;
+    gap: 2%;
+}
+
+@media (max-width: 1248px) {
+    .dash-row-1 {
+        grid-template-columns: 79% 19%;
+    }
+
+    .stats-content .title {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .dash-row-1 {
+        grid-template-columns: 79% 19%;
+    }
+}
+
+@media (max-width: 790px) {
+    .dash-row-1 {
+        grid-template-columns: 74% 24%;
+    }
+    .page-title{
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 678px) {
+    .dash-row-1 {
+        grid-template-columns: 100%;
+    }
+    .stats-1 {
+        flex-direction: row;
+        gap: 2%;
+    }
+}
+
+@media (max-width: 480px) {}

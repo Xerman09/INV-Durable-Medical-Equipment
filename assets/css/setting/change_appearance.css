@@ -1,0 +1,24 @@
+.color-block-container {
+    display: block;
+    position: relative;
+    padding: 1rem 1rem;
+    cursor: pointer;
+    border: 1px solid black;
+    box-shadow: var(--box-shadow);
+    font-size: 22px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.color-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+.color-block {
+    padding: 1rem;
+}
+
+
+
